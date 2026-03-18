@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador · Reforma Tributária — Tex Cotton</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* ── Tex Cotton Design Tokens ── */
+    --bg-main:        #f5f5f0;
+    --bg-card:        #ffffff;
+    --bg-sidebar:     #1a1a1a;
+    --accent:         #d4a843;
+    --accent-hover:   #c49a35;
+    --accent-light:   rgba(212,168,67,0.08);
+    --accent-border:  rgba(212,168,67,0.2);
+    --text-primary:   #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-muted:     #9a9a9a;
+    --border:         #e8e8e3;
+    --border-light:   #f0f0eb;
+    --success:        #2d8a4e;
+    --warning:        #e6a817;
+    --danger:         #c9453e;
+    --info:           #3b7dd8;
+    --radius-sm:      6px;
+    --radius-md:      10px;
+    --radius-lg:      14px;
+    --shadow-sm:      0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md:      0 4px 12px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-lg:      0 8px 30px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+
+    /* ── Aliases de compatibilidade ── */
+    --bg:    #f5f5f0;
+    --dark:  #1a1a1a;
+    --white: #ffffff;
+    --light: #e8e8e3;
+    --muted: #9a9a9a;
+    --mid:   #3d3d55;
+    --green: #2d8a4e;
+    --red:   #c9453e;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; padding: 32px 16px; }
+  .content { max-width: 880px; margin: 0 auto; }
+
+  /* ══ CARDS ═══════════════════════════════════════════════════════════════ */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 22px 26px; margin-bottom: 14px;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+  .card-title {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--text-primary); color: var(--bg-main);
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ══ FORMULÁRIO ══════════════════════════════════════════════════════════ */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .hint { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display: block; line-height: 1.5; }
+
+  /* Correção para iOS: touch-action previne que o arraste cause scroll na tela */
+  input[type=range] { 
+    width: 100%; 
+    accent-color: var(--accent); 
+    cursor: pointer; 
+    touch-action: pan-y; 
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .field-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; gap: 10px; }
+  .field-top label { margin-bottom: 0; flex: 1; }
+  
+  .num-input-wrap {
+    display: flex; align-items: center; background: var(--bg-main);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 6px 10px; width: 120px; flex-shrink: 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .num-input-wrap.small { width: 100px; padding: 4px 8px; }
+  .num-input-wrap span { font-size: 12px; color: var(--text-muted); margin-right: 4px; font-weight: 700; }
+  .num-input-wrap input {
+    border: none; background: transparent; width: 100%;
+    font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text-primary);
+    outline: none; -moz-appearance: textfield;
+  }
+  .num-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .num-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); background: var(--bg-card); }
+
+  .val-display {
+    display: inline-block; padding: 3px 10px;
+    background: var(--accent); color: #1a1a1a;
+    border-radius: var(--radius-sm); font-size: 11px; font-weight: 700; margin-left: 6px;
+  }
+
+  /* ── Radio buttons ── */
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-btn { flex: 1; min-width: 110px; }
+  
+  /* Correção para iOS: display: none buga o evento de clique na label. Usar position absolute. */
+  .radio-btn input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+  
+  .radio-btn label {
+    display: block; text-align: center; padding: 9px 6px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600; cursor: pointer; color: var(--text-muted);
+    transition: all 0.2s; line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .radio-btn label:hover { border-color: var(--accent-border); background: var(--accent-light); }
+  .radio-btn input:checked + label { background: var(--accent); color: #1a1a1a; border-color: var(--accent); }
+
+  .field-row { display: flex; gap: 14px; }
+  .field-row .field { flex: 1; }
+
+  /* ── Anexo info ── */
+  .anexo-info {
+    margin-top: 10px; background: var(--bg-main); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 14px; font-size: 11px;
+    color: var(--text-muted); line-height: 1.6;
+  }
+  .anexo-info strong { color: var(--text-primary); }
+  .anexo-pill { display: inline-block; padding: 3px 12px; border-radius: 20px; font-weight: 700; font-size: 11px; margin-right: 6px; }
+  .pill-iii { background: rgba(45,138,78,0.1); color: var(--success); }
+  .pill-v   { background: var(--accent-light); color: #8a6200; }
+
+  /* ── Encargos ── */
+  .encargos-box {
+    background: var(--bg-main); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 12px;
+    font-size: 11px; color: var(--text-muted); line-height: 1.8;
+  }
+  .encargos-box strong { color: var(--text-primary); }
+  .encargos-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding: 3px 0; }
+  .encargos-row:last-child { border-bottom: none; }
+  .encargos-total {
+    display: flex; justify-content: space-between; padding-top: 6px;
+    margin-top: 4px; border-top: 2px solid var(--border);
+    font-weight: 700; font-size: 11.5px; color: var(--text-primary);
+  }
+
+  /* ── Funcionários ── */
+  .func-toggle { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; cursor: pointer; }
+  .func-toggle input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .func-toggle label { font-size: 12px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+  .func-area { display: none; }
+  .func-area.show { display: block; }
+  .func-info {
+    background: rgba(212,168,67,0.06); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 12px;
+    font-size: 11px; color: #7a5c10; line-height: 1.6;
+  }
+  .func-info strong { color: #5c3a00; }
+
+  /* ── Despesas / créditos ── */
+  .cred-items { display: flex; flex-direction: column; gap: 10px; }
+  .cred-item {
+    background: var(--bg-main); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    transition: border-color 0.15s;
+  }
+  .cred-item:hover { border-color: var(--accent-border); }
+  .cred-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .cred-item-left { display: flex; align-items: flex-start; gap: 8px; }
+  .cred-check input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin-top: 1px; flex-shrink: 0; }
+  .cred-name { font-size: 12px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
+  .cred-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; white-space: nowrap; }
+  .badge-alto  { background: rgba(45,138,78,0.1); color: var(--success); }
+  .badge-medio { background: var(--accent-light); color: #8a6200; }
+  .cred-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-left: 24px; }
+  .cred-val-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; margin-left: 24px; }
+  .cred-val-row label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .cred-val-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .cred-val-display { font-size: 11px; font-weight: 700; color: var(--text-primary); min-width: 64px; text-align: right; }
+
+  .mostuario-note {
+    background: rgba(45,138,78,0.06); border: 1px solid rgba(45,138,78,0.2);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .mostuario-note p { font-size: 11px; color: #2a5c3a; line-height: 1.6; }
+  .mostuario-note strong { color: #1a4028; }
+
+  .total-cred-bar {
+    margin-top: 14px; background: #1a1a1a;
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .total-cred-bar span { font-size: 11px; color: rgba(255,255,255,0.4); line-height: 1.4; }
+  .total-cred-vals { text-align: right; flex-shrink: 0; }
+  .tcv-mes { font-size: 10.5px; color: rgba(255,255,255,0.35); }
+  .tcv-ano { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+  /* ── Lucro Real ── */
+  .lr-field {
+    background: var(--accent-light); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm); padding: 14px;
+  }
+  .lr-field label { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; display: block; }
+  .lr-field .hint { color: var(--text-muted); }
+  .lr-field input[type=range] { accent-color: var(--accent); }
+  .lr-field .val-display { background: var(--accent); color: #1a1a1a; }
+
+  /* ── Botões ── */
+  .btn-calc {
+    width: 100%; padding: 14px; background: var(--accent); color: #1a1a1a;
+    border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.3px; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif; margin-top: 4px;
+    /* Evita o atraso do iOS e conflitos de double-tap */
+    touch-action: manipulation;
+  }
+  .btn-calc:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+    padding: 10px 20px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    touch-action: manipulation;
+  }
+  .btn-ghost:hover { background: var(--bg-main); border-color: var(--accent-border); }
+
+  /* ══ RESULTADO ═══════════════════════════════════════════════════════════ */
+  #resultado { display: none; }
+  .res-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text-muted); margin: 24px 0 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .res-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Veredicto ── */
+  .veredicto {
+    border-radius: var(--radius-md); padding: 20px 24px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .veredicto.green   { background: #1a1a1a; border: 1px solid rgba(45,138,78,0.3); }
+  .veredicto.neutral { background: #1a1a1a; border: 1px solid rgba(255,255,255,0.1); }
+  .veredicto.warn    { background: #1a1a1a; border: 1px solid rgba(212,168,67,0.3); }
+  .veredicto.purple  { background: #1a1a1a; border: 1px solid var(--accent-border); }
+  .vrd-icon { font-size: 1.8rem; flex-shrink: 0; margin-top: 2px; }
+  .vrd-text h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .veredicto.green   .vrd-text h3 { color: #7aaa78; }
+  .veredicto.neutral .vrd-text h3 { color: var(--accent); }
+  .veredicto.warn    .vrd-text h3 { color: var(--accent); }
+  .veredicto.purple  .vrd-text h3 { color: var(--accent); }
+  .vrd-text p { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+  .vrd-text strong { color: rgba(255,255,255,0.9); }
+
+  /* ── Mini DRE ── */
+  .dre-wrap { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+  .dre-card {
+    border-radius: var(--radius-md); padding: 16px 14px;
+    border: 1px solid var(--border); background: var(--bg-card); position: relative;
+  }
+  .dre-card.winner  { background: #1a1a1a; border-color: rgba(255,255,255,0.08); }
+  .dre-card.winner2 { background: #1a1a1a; border-color: var(--accent-border); }
+  .dre-winner-badge {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; font-weight: 700; padding: 2px 10px; border-radius: 10px;
+    white-space: nowrap; color: #fff;
+  }
+  .badge-green-bg  { background: var(--success); }
+  .badge-purple-bg { background: var(--accent); color: #1a1a1a; }
+  .dre-card .dc-regime {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; margin-bottom: 6px;
+  }
+  .dre-card:not(.winner):not(.winner2) .dc-regime { color: var(--text-muted); }
+  .dre-card.winner .dc-regime, .dre-card.winner2 .dc-regime { color: rgba(255,255,255,0.3); }
+  .dre-card .dc-name { font-size: 12.5px; font-weight: 700; margin-bottom: 12px; }
+  .dre-card:not(.winner):not(.winner2) .dc-name { color: var(--text-primary); }
+  .dre-card.winner .dc-name, .dre-card.winner2 .dc-name { color: rgba(255,255,255,0.9); }
+
+  .dre-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid; }
+  .dre-card:not(.winner):not(.winner2) .dre-row { border-color: var(--border-light); }
+  .dre-card.winner .dre-row  { border-color: rgba(255,255,255,0.06); }
+  .dre-card.winner2 .dre-row { border-color: rgba(212,168,67,0.08); }
+  .dre-row:last-of-type { border-bottom: none; }
+  .dre-lbl { font-size: 9.5px; }
+  .dre-card:not(.winner):not(.winner2) .dre-lbl { color: var(--text-muted); }
+  .dre-card.winner .dre-lbl, .dre-card.winner2 .dre-lbl { color: rgba(255,255,255,0.35); }
+  .dre-val { font-size: 10.5px; font-weight: 600; }
+  .dre-card:not(.winner):not(.winner2) .dre-val { color: var(--text-primary); }
+  .dre-card.winner .dre-val, .dre-card.winner2 .dre-val { color: rgba(255,255,255,0.8); }
+  .dre-val.red   { color: var(--danger) !important; }
+  .dre-val.green { color: var(--success) !important; }
+  .dre-card.winner  .dre-val.red,   .dre-card.winner2 .dre-val.red   { color: #e07070 !important; }
+  .dre-card.winner  .dre-val.green, .dre-card.winner2 .dre-val.green { color: #7aaa78 !important; }
+
+  .dre-sep { height: 1px; margin: 6px 0; }
+  .dre-card:not(.winner):not(.winner2) .dre-sep { background: var(--border-light); }
+  .dre-card.winner  .dre-sep { background: rgba(255,255,255,0.06); }
+  .dre-card.winner2 .dre-sep { background: rgba(212,168,67,0.08); }
+
+  .dre-subtotal { display: flex; justify-content: space-between; padding: 4px 0; margin-top: 2px; }
+  .dre-subtotal-lbl { font-size: 9.5px; font-weight: 700; }
+  .dre-card:not(.winner):not(.winner2) .dre-subtotal-lbl { color: var(--text-primary); }
+  .dre-card.winner .dre-subtotal-lbl, .dre-card.winner2 .dre-subtotal-lbl { color: rgba(255,255,255,0.5); }
+  .dre-subtotal-val { font-size: 11px; font-weight: 700; }
+  .dre-card:not(.winner):not(.winner2) .dre-subtotal-val { color: var(--text-primary); }
+  .dre-card.winner .dre-subtotal-val, .dre-card.winner2 .dre-subtotal-val { color: rgba(255,255,255,0.9); }
+
+  .dre-total { border-top: 2px solid; margin-top: 8px; padding-top: 8px; }
+  .dre-card:not(.winner):not(.winner2) .dre-total { border-color: var(--text-primary); }
+  .dre-card.winner  .dre-total { border-color: rgba(255,255,255,0.12); }
+  .dre-card.winner2 .dre-total { border-color: var(--accent-border); }
+  .dre-total-lbl { font-size: 9.5px; font-weight: 700; margin-bottom: 2px; }
+  .dre-card:not(.winner):not(.winner2) .dre-total-lbl { color: var(--text-primary); }
+  .dre-card.winner .dre-total-lbl, .dre-card.winner2 .dre-total-lbl { color: rgba(255,255,255,0.5); }
+  .dre-total-val { font-size: 15px; font-weight: 700; }
+  .dre-card:not(.winner):not(.winner2) .dre-total-val { color: var(--text-primary); }
+  .dre-card.winner .dre-total-val, .dre-card.winner2 .dre-total-val { color: rgba(255,255,255,0.95); }
+  .dre-pct { font-size: 11px; font-weight: 700; margin-top: 3px; }
+
+  /* ── Ponto de Equilíbrio ── */
+  .pe-card { background: #1a1a1a; border-radius: var(--radius-lg); padding: 24px 28px; margin-bottom: 14px; }
+  .pe-title {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.2px; color: rgba(255,255,255,0.3); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pe-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+  .pe-regime-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 4px;
+    background: rgba(212,168,67,0.12); color: var(--accent);
+    font-size: 10px; font-weight: 700; margin-bottom: 14px;
+  }
+  .pe-big { text-align: center; margin-bottom: 20px; }
+  .pe-big .pe-label { font-size: 11px; color: rgba(255,255,255,0.35); margin-bottom: 6px; }
+  .pe-big .pe-value { font-size: 36px; font-weight: 700; color: rgba(255,255,255,0.95); letter-spacing: -1px; }
+  .pe-big .pe-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .pe-bar-wrap { margin-bottom: 16px; }
+  .pe-bar-labels { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 5px; }
+  .pe-bar-track { height: 12px; background: rgba(255,255,255,0.07); border-radius: 10px; position: relative; overflow: visible; }
+  .pe-bar-fill { height: 100%; border-radius: 10px; transition: width .6s; }
+  .pe-bar-fill.above { background: linear-gradient(90deg,var(--success),#7aaa78); }
+  .pe-bar-fill.below { background: linear-gradient(90deg,#7c4a4a,#c07a7a); }
+  .pe-bar-marker { position: absolute; top: -5px; height: 22px; width: 3px; background: var(--accent); border-radius: 2px; }
+  .pe-marker-label { font-size: 10px; color: var(--accent); font-weight: 700; margin-top: 6px; }
+  .pe-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .pe-item { background: rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .pe-item .pi-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 3px; }
+  .pe-item .pi-val { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,0.9); }
+  .pe-item .pi-val.red   { color: #e07070; }
+  .pe-item .pi-val.green { color: #7aaa78; }
+  .pe-insight {
+    display: flex; gap: 10px; background: rgba(255,255,255,0.04);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+  }
+  .pe-insight p { font-size: 11.5px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+  .pe-insight strong { color: rgba(255,255,255,0.85); }
+
+  /* ── Alertas ── */
+  .fat-alert {
+    background: rgba(230,168,23,0.08); border: 1px solid rgba(230,168,23,0.28);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 11px; color: #7a5c10; line-height: 1.5;
+    margin-bottom: 14px; display: none;
+  }
+  .alerta-final {
+    background: rgba(212,168,67,0.06); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md); padding: 16px 20px;
+    margin-top: 22px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .alerta-final p { font-size: 11px; color: #6b5010; line-height: 1.6; }
+  .alerta-final strong { color: #4a3500; }
+
+  .footer { text-align: center; font-size: 10px; color: var(--text-muted); margin-top: 16px; line-height: 1.6; }
+
+  /* ══ RESPONSIVE ══════════════════════════════════════════════════════════ */
+  @media (max-width: 680px) {
+    .dre-wrap { grid-template-columns: 1fr 1fr; }
+    .field-row { flex-direction: column; }
+    .pe-breakdown { grid-template-columns: 1fr; }
+    body { padding: 20px 12px; }
+  }
+  @media (max-width: 400px) { .dre-wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="content">
+
+      <!-- BLOCO 1 — DADOS BÁSICOS -->
+      <div class="card">
+        <div class="card-title"><span>1</span> Dados do Representante — valores mensais</div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Faturamento mensal médio (comissões)</label>
+            <div class="num-input-wrap">
+              <span>R$</span>
+              <input type="text" inputmode="numeric" pattern="[0-9]*" id="iFat" value="15000" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rFat',this.value);atualizaAnexo()">
+            </div>
+          </div>
+          <span class="hint">Valor bruto das comissões recebidas por mês</span>
+          <input type="range" min="3000" max="300000" step="500" value="15000" id="rFat" oninput="syncVal('iFat',this.value);atualizaAnexo()" onchange="syncVal('iFat',this.value);atualizaAnexo()">
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Pró-labore mensal</label>
+            <div class="num-input-wrap">
+              <span>R$</span>
+              <input type="text" inputmode="numeric" pattern="[0-9]*" id="iPro" value="3000" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rPro',this.value);atualizaAnexo();atualizaEncargos()">
+            </div>
+          </div>
+          <span class="hint">Retirada do sócio. Gera INSS do sócio (11% até teto) e CPP patronal (20%) nos regimes de Lucro — no DAS do Simples a CPP já está incluída. Sócio não tem direito a FGTS. Se ≥ 28% do faturamento, ativa o Fator R.</span>
+          <input type="range" min="1412" max="50000" step="200" value="3000" id="rPro" oninput="syncVal('iPro',this.value);atualizaAnexo();atualizaEncargos()" onchange="syncVal('iPro',this.value);atualizaAnexo();atualizaEncargos()">
+        </div>
+
+        <div class="field">
+          <label>Enquadramento no Simples Nacional</label>
+          <div class="radio-group">
+            <div class="radio-btn"><input type="radio" name="anexo" id="aV" value="V" checked onchange="atualizaAnexo()"><label for="aV">Anexo V<br><small style="font-weight:400;font-size:.6rem">Alíq. inicial 15,5%</small></label></div>
+            <div class="radio-btn"><input type="radio" name="anexo" id="aIII" value="III" onchange="atualizaAnexo()"><label for="aIII">Anexo III (Fator R)<br><small style="font-weight:400;font-size:.6rem">Alíq. inicial 6%</small></label></div>
+          </div>
+          <div class="anexo-info" id="anexoInfo"></div>
+        </div>
+
+        <!-- Funcionários -->
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
+          <div class="func-toggle">
+            <input type="checkbox" id="chkFunc" onchange="toggleFunc()">
+            <label for="chkFunc">Possuo funcionários CLT</label>
+          </div>
+          <div class="func-area" id="funcArea">
+            <div class="field-row">
+              <div class="field">
+                <div class="field-top">
+                  <label>Número de funcionários</label>
+                  <div class="num-input-wrap" style="width:70px;">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="iNFunc" value="1" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rNFunc',this.value);atualizaEncargos()">
+                  </div>
+                </div>
+                <input type="range" min="1" max="30" step="1" value="1" id="rNFunc" oninput="syncVal('iNFunc',this.value);atualizaEncargos()" onchange="syncVal('iNFunc',this.value);atualizaEncargos()">
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <label>Salário bruto médio mensal</label>
+                  <div class="num-input-wrap">
+                    <span>R$</span>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="iSalario" value="2000" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rSalario',this.value);atualizaEncargos()">
+                  </div>
+                </div>
+                <input type="range" min="1412" max="20000" step="100" value="2000" id="rSalario" oninput="syncVal('iSalario',this.value);atualizaEncargos()" onchange="syncVal('iSalario',this.value);atualizaEncargos()">
+              </div>
+            </div>
+            <div class="func-info">💼 <strong>Encargos sobre funcionários CLT:</strong> No Simples Nacional: FGTS (8%) + RAT (~1%) por fora — patronal previdenciária inclusa no DAS. Nos regimes de Lucro: INSS patronal 20% + RAT 2% + terceiros 5,8% + FGTS 8% = <strong>~35,8% sobre salário bruto</strong>.</div>
+            <div class="encargos-box" id="encargosBox" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 2 — DESPESAS COM CRÉDITO -->
+      <div class="card">
+        <div class="card-title"><span>2</span> Despesas com Potencial de Crédito de IBS/CBS — valores mensais</div>
+        <p style="font-size:.7rem;color:var(--text-muted);line-height:1.6;margin-bottom:16px;">No <strong style="color:var(--text-primary)">Simples Híbrido e nos regimes de Lucro</strong> você recolhe IBS/CBS pelo regime regular e pode <strong style="color:var(--text-primary)">recuperar créditos</strong> sobre suas despesas operacionais. No Simples Tradicional não há recuperação.</p>
+
+        <div class="cred-items">
+          <!-- Mostruários -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk0" checked onchange="toggleCred(0)"></div><div><div class="cred-name">🗂️ Mostruários e amostras de produto</div></div></div><span class="cred-badge badge-alto">Alto potencial</span></div>
+            <p class="cred-desc">Compras de mostruários geram crédito integral de IBS/CBS por serem insumos vinculados à atividade. <strong>Um dos maiores benefícios do regime regular para o representante.</strong></p>
+            <div class="cred-val-row" id="row0">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="80000" step="500" value="800" id="rCred0" oninput="syncVal('iCred0',this.value);recalcCredDesp()" onchange="syncVal('iCred0',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred0" value="800" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred0',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Combustível -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk1" checked onchange="toggleCred(1)"></div><div><div class="cred-name">⛽ Combustível e despesas com veículo</div></div></div><span class="cred-badge badge-alto">Alto potencial</span></div>
+            <p class="cred-desc">Combustível, pedágio e manutenção utilizados na atividade comercial. Guarde todas as notas fiscais.</p>
+            <div class="cred-val-row" id="row1">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="50000" step="500" value="600" id="rCred1" oninput="syncVal('iCred1',this.value);recalcCredDesp()" onchange="syncVal('iCred1',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred1" value="600" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred1',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Diárias e estadias -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk2" onchange="toggleCred(2)"></div><div><div class="cred-name">🏨 Diárias e estadias</div></div></div><span class="cred-badge badge-alto">Alto potencial</span></div>
+            <p class="cred-desc">Hospedagem e diárias em viagens a trabalho geram crédito de CBS/IBS quando emitida NF pela prestadora. Mantenha os comprovantes vinculados à atividade comercial.</p>
+            <div class="cred-val-row" id="row2" style="display:none">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="30000" step="500" value="500" id="rCred2" oninput="syncVal('iCred2',this.value);recalcCredDesp()" onchange="syncVal('iCred2',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred2" value="500" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred2',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Alimentação -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk3" onchange="toggleCred(3)"></div><div><div class="cred-name">🍽️ Alimentação a trabalho</div></div></div><span class="cred-badge badge-medio">Potencial médio</span></div>
+            <p class="cred-desc">Refeições em viagens ou reuniões de negócio podem gerar crédito parcial quando há NF em nome da empresa e vinculação à atividade. Alimentação cotidiana sem vínculo comercial não gera crédito.</p>
+            <div class="cred-val-row" id="row3" style="display:none">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="15000" step="250" value="400" id="rCred3" oninput="syncVal('iCred3',this.value);recalcCredDesp()" onchange="syncVal('iCred3',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred3" value="400" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred3',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Telefone -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk4" checked onchange="toggleCred(4)"></div><div><div class="cred-name">📱 Telefone e internet</div></div></div><span class="cred-badge badge-medio">Potencial médio</span></div>
+            <p class="cred-desc">Planos corporativos ou de uso misto geram crédito parcial. Separe linha profissional da pessoal para maximizar o aproveitamento.</p>
+            <div class="cred-val-row" id="row4">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="15000" step="250" value="250" id="rCred4" oninput="syncVal('iCred4',this.value);recalcCredDesp()" onchange="syncVal('iCred4',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred4" value="250" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred4',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Software -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk5" checked onchange="toggleCred(5)"></div><div><div class="cred-name">💻 Software, CRM e assinaturas digitais</div></div></div><span class="cred-badge badge-alto">Alto potencial</span></div>
+            <p class="cred-desc">Sistemas de gestão e ferramentas de trabalho têm CBS embutida. Crédito aproveitável integralmente se vinculado à atividade.</p>
+            <div class="cred-val-row" id="row5">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="30000" step="250" value="150" id="rCred5" oninput="syncVal('iCred5',this.value);recalcCredDesp()" onchange="syncVal('iCred5',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred5" value="150" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred5',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Gastos Estruturais -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk6" onchange="toggleCred(6)"></div><div><div class="cred-name">🏢 Gastos Estruturais (aluguel, manutenção showroom)</div></div></div><span class="cred-badge badge-medio">Potencial médio</span></div>
+            <p class="cred-desc">Aluguel de sala ou showroom e manutenção do espaço físico geram crédito de IBS quando o locador/prestador emitir NF com destaque do tributo. Aluguel de pessoa física geralmente não gera crédito.</p>
+            <div class="cred-val-row" id="row6" style="display:none">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="50000" step="500" value="1000" id="rCred6" oninput="syncVal('iCred6',this.value);recalcCredDesp()" onchange="syncVal('iCred6',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred6" value="1000" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred6',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+          <!-- Honorários -->
+          <div class="cred-item">
+            <div class="cred-item-header"><div class="cred-item-left"><div class="cred-check"><input type="checkbox" id="chk7" onchange="toggleCred(7)"></div><div><div class="cred-name">📋 Honorários contábeis</div></div></div><span class="cred-badge badge-medio">Potencial médio</span></div>
+            <p class="cred-desc">Escritórios contábeis PJ emitirão CBS/IBS no regime regular, gerando crédito para você como tomador do serviço.</p>
+            <div class="cred-val-row" id="row7" style="display:none">
+              <label>Gasto mensal:</label>
+              <input type="range" min="0" max="20000" step="250" value="300" id="rCred7" oninput="syncVal('iCred7',this.value);recalcCredDesp()" onchange="syncVal('iCred7',this.value);recalcCredDesp()">
+              <div class="num-input-wrap small"><span>R$</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="iCred7" value="300" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rCred7',this.value);recalcCredDesp()"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mostuario-note" style="margin-top:14px;">
+          <span style="font-size:1.2rem;flex-shrink:0;">💡</span>
+          <p><strong>Mostruários: vantagem exclusiva do Representante Comercial.</strong> No Simples Híbrido e nos regimes de Lucro, a compra de mostruários passa a gerar crédito de IBS/CBS que abate diretamente a carga tributária — benefício inexistente no regime atual. Organize as notas fiscais e identifique-as como insumos da atividade.</p>
+        </div>
+        <div class="total-cred-bar">
+          <span>Crédito estimado de despesas recuperável (× 26,5% sobre gastos selecionados)</span>
+          <div class="total-cred-vals">
+            <div class="tcv-mes" id="tcvMes">R$ 0/mês</div>
+            <div class="tcv-ano" id="tcvAno">R$ 0 / ano</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 3 — DESPESAS DEDUTÍVEIS ADICIONAIS -->
+      <div class="card">
+        <div class="card-title"><span>3</span> Despesas Dedutíveis Adicionais (Lucro Real)</div>
+        <div class="lr-field">
+          <div class="field-top">
+            <label>Despesas dedutíveis mensais adicionais</label>
+            <div class="num-input-wrap">
+              <span>R$</span>
+              <input type="text" inputmode="numeric" pattern="[0-9]*" id="iLRDesp" value="0" oninput="this.value=this.value.replace(/\D/g,'');syncVal('rLRDesp',this.value)">
+            </div>
+          </div>
+          <span class="hint">Inclua despesas comprovadas que não foram informadas nos blocos anteriores: depreciação de equipamentos, honorários jurídicos, viagens não cobertas acima, etc. As despesas dos blocos 1 e 2 (pró-labore, folha, encargos e despesas com crédito) já são consideradas automaticamente no Lucro Real.</span>
+          <input type="range" min="0" max="100000" step="500" value="0" id="rLRDesp" oninput="syncVal('iLRDesp',this.value)" onchange="syncVal('iLRDesp',this.value)">
+        </div>
+      </div>
+
+      <button type="button" class="btn-calc" onclick="calcular()">Calcular impacto anual →</button>
+
+      <!-- RESULTADO -->
+      <div id="resultado">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn-ghost" onclick="safeScroll(0)">← Recalcular (voltar ao topo)</button>
+        </div>
+        <p class="res-label">Resultado — Projeção Anual</p>
+
+        <div id="fatAlert" class="fat-alert"></div>
+
+        <!-- VEREDICTO -->
+        <div class="veredicto" id="vrdBox">
+          <div class="vrd-icon" id="vrdIcon"></div>
+          <div class="vrd-text"><h3 id="vrdTitulo"></h3><p id="vrdDesc"></p></div>
+        </div>
+
+        <!-- MINI DRE -->
+        <p class="res-label">Demonstração de Resultado — Comparativo entre Regimes</p>
+        <div class="dre-wrap" id="dreWrap"></div>
+
+        <!-- PONTO DE EQUILÍBRIO -->
+        <p class="res-label">Ponto de Equilíbrio</p>
+        <div class="pe-card">
+          <p class="pe-title">Quanto preciso faturar para cobrir todas as despesas e impostos?</p>
+          <div class="pe-regime-badge" id="peBadgeRegime"></div>
+          <div class="pe-big">
+            <div class="pe-label">Faturamento mínimo mensal necessário</div>
+            <div class="pe-value" id="peValMes"></div>
+            <div class="pe-sub" id="peValAno"></div>
+          </div>
+          <div class="pe-bar-wrap">
+            <div class="pe-bar-labels"><span id="peLblFat"></span><span id="peLblPE" style="color:var(--accent)">Ponto de equilíbrio</span></div>
+            <div class="pe-bar-track">
+              <div class="pe-bar-fill" id="peBarFill"></div>
+              <div class="pe-bar-marker" id="peMarker"></div>
+            </div>
+            <p class="pe-marker-label" id="peLabelPE"></p>
+          </div>
+          <div class="pe-breakdown" id="peBreakdown"></div>
+          <div class="pe-insight"><span style="font-size:1.1rem;flex-shrink:0;">💡</span><p id="peInsight"></p></div>
+        </div>
+
+        <!-- ALERTA FINAL -->
+        <div class="alerta-final">
+          <span style="font-size:1.4rem;flex-shrink:0;">⚠️</span>
+          <p><strong>Atenção — Alíquotas Simuladas:</strong> Este simulador utiliza as alíquotas de IBS e CBS estimadas para <strong>prestação de serviços</strong>, com referência de <strong>26,5%</strong> conforme projeção da Reforma Tributária (LC 214/2025). As alíquotas definitivas ainda estão sujeitas a regulamentação pelo Comitê Gestor do IBS e pela Receita Federal. Os resultados apresentados são estimativas para fins de planejamento e <strong>não substituem orientação contábil individualizada</strong>.</p>
+        </div>
+      </div>
+
+      <p class="footer">Uso interno · Reforma Tributária EC 132/2023 · LC 214/2025 · Teto INSS projetado 2027</p>
+      <p class="footer" style="margin-top:4px;font-weight:600;color:var(--text-secondary);">Criado em fevereiro de 2026</p>
+</div><!-- /content -->
+
+<script>
+  const IVA = 0.265;
+  // Teto INSS sócio — projeção 2027
+  // Teto do salário-de-contribuição 2025: R$ 7.786,02 | INPC médio ~5%/ano → ~R$ 9.100 em 2027
+  // Alíquota progressiva (7,5% | 9% | 12% | 14%): contribuição máxima projetada ≈ R$ 1.839
+  const TETO_INSS = 1839.00;
+  const CPP_PATRONAL = 0.20;
+  const ENCARGO_FUNC_LUCRO   = 0.358;
+  const ENCARGO_FUNC_SIMPLES = 0.09;
+
+  const credCfg = [
+    {id:0, nome:'Mostruários e amostras',         pct:1.00},
+    {id:1, nome:'Combustível e veículo',            pct:0.85},
+    {id:2, nome:'Diárias e estadias',               pct:1.00},
+    {id:3, nome:'Alimentação a trabalho',           pct:0.50},
+    {id:4, nome:'Telefone e internet',              pct:0.60},
+    {id:5, nome:'Software e assinaturas',           pct:1.00},
+    {id:6, nome:'Gastos estruturais',               pct:0.70},
+    {id:7, nome:'Honorários contábeis',             pct:0.80},
+  ];
+
+  const fmt  = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:0});
+  const fmtD = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2});
+  const pp   = v => (v*100).toFixed(1).replace('.',',') + '%';
+  const M    = id => document.getElementById(id);
+
+  function getNum(id, min = 0) {
+    const el = M(id);
+    if (!el) return min;
+    const v = Number(String(el.value).replace(/\D/g, ''));
+    return isNaN(v) ? min : Math.max(min, v);
+  }
+
+  function syncVal(targetId, val) {
+    const el = M(targetId);
+    if(el) el.value = val;
+  }
+
+  // Função à prova de quebra para rolagem de página no iOS antigo/novo
+  function safeScroll(pos, el = null) {
+    try {
+      if (el) {
+        el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      } else {
+        window.scrollTo({top: pos, behavior: 'smooth'});
+      }
+    } catch(err) {
+      if (el) {
+        window.scrollTo(0, el.offsetTop);
+      } else {
+        window.scrollTo(0, pos);
+      }
+    }
+  }
+
+  function toggleCred(idx){
+    M('row'+idx).style.display = M('chk'+idx).checked ? 'flex' : 'none';
+    recalcCredDesp();
+  }
+  function toggleFunc(){
+    M('funcArea').className = 'func-area'+(M('chkFunc').checked?' show':'');
+    atualizaEncargos();
+  }
+
+  function getAliq(anexo, fatAnual){
+    const t = {
+      III: f => f<=180000?0.06:f<=360000?0.1121:f<=720000?0.135:f<=1800000?0.16:f<=3600000?0.21:0.33,
+      V:   f => f<=180000?0.155:f<=360000?0.18:f<=720000?0.195:f<=1800000?0.205:f<=3600000?0.23:0.305
+    };
+    return t[anexo](fatAnual);
+  }
+
+  function getFaixaAnexo(anexo, fatAnual){
+    const faixas = {
+      III: [
+        {lim:180000,  aliq:0.06,   ded:0,        faixa:'1ª faixa'},
+        {lim:360000,  aliq:0.1121, ded:9360,     faixa:'2ª faixa'},
+        {lim:720000,  aliq:0.135,  ded:17640,    faixa:'3ª faixa'},
+        {lim:1800000, aliq:0.16,   ded:35640,    faixa:'4ª faixa'},
+        {lim:3600000, aliq:0.21,   ded:125640,   faixa:'5ª faixa'},
+        {lim:Infinity,aliq:0.33,   ded:648000,   faixa:'6ª faixa'},
+      ],
+      V: [
+        {lim:180000,  aliq:0.155,  ded:0,        faixa:'1ª faixa'},
+        {lim:360000,  aliq:0.18,   ded:4500,     faixa:'2ª faixa'},
+        {lim:720000,  aliq:0.195,  ded:9900,     faixa:'3ª faixa'},
+        {lim:1800000, aliq:0.205,  ded:17100,    faixa:'4ª faixa'},
+        {lim:3600000, aliq:0.23,   ded:62100,    faixa:'5ª faixa'},
+        {lim:Infinity,aliq:0.305,  ded:540000,   faixa:'6ª faixa'},
+      ]
+    };
+    const lista = faixas[anexo];
+    for(let i=0;i<lista.length;i++){
+      if(fatAnual <= lista[i].lim) return lista[i];
+    }
+    return lista[lista.length-1];
+  }
+
+  function atualizaAnexo(){
+    const fatM   = getNum('iFat', 1);
+    const proM   = getNum('iPro');
+    const fatA   = fatM * 12;
+    const fatorR = proM / fatM;
+    const selecionado = document.querySelector('input[name=anexo]:checked').value;
+    const anexoEf = fatorR >= 0.28 ? 'III' : selecionado;
+    const faixa   = getFaixaAnexo(anexoEf, fatA);
+    const aliq    = getAliq(anexoEf, fatA);
+    const forçado = fatorR >= 0.28 && selecionado !== 'III';
+
+    const pillClass = anexoEf === 'III' ? 'pill-iii' : 'pill-v';
+    const pillLabel = `Anexo ${anexoEf} — ${faixa.faixa} — Alíquota efetiva: ${pp(aliq)}`;
+    const aviso     = forçado ? `<br>⚡ Fator R ativo (pró-labore = ${pp(fatorR)} do faturamento ≥ 28%) — migrado automaticamente para o Anexo III.` : '';
+    M('anexoInfo').innerHTML = `<span class="anexo-pill ${pillClass}">${pillLabel}</span>${aviso}`;
+  }
+
+  function calcINSSSocio(proM){ return Math.min(proM * 0.11, TETO_INSS); }
+
+  function getEncargosM(regime){
+    const proM   = getNum('iPro');
+    const temFunc= M('chkFunc').checked;
+    const nFunc  = temFunc ? getNum('iNFunc') : 0;
+    const salM   = temFunc ? getNum('iSalario') : 0;
+    const folhaM = nFunc * salM;
+    const inss_socio  = calcINSSSocio(proM);
+    const cpp_pro     = regime === 'simples' ? 0 : proM * CPP_PATRONAL;
+    const encargo_func= folhaM * (regime === 'simples' ? ENCARGO_FUNC_SIMPLES : ENCARGO_FUNC_LUCRO);
+    return { inss_socio, cpp_pro, encargo_func, folhaM, nFunc, salM };
+  }
+
+  function getEncargosAno(regime){
+    const e = getEncargosM(regime);
+    const totalM = e.inss_socio + e.cpp_pro + e.encargo_func;
+    return { totalA: totalM*12, folhaA: e.folhaM*12, detalhe: e };
+  }
+
+  function atualizaEncargos(){
+    if(!M('chkFunc').checked){ M('encargosBox').style.display='none'; return; }
+    const e  = getEncargosM('lucro');
+    const es = getEncargosM('simples');
+    const html = `
+      <strong>Estimativa mensal de encargos sobre pessoal</strong>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:8px;">
+        <div>
+          <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Simples Nacional</div>
+          <div class="encargos-row"><span>INSS sócio (11%)</span><strong>${fmtD(es.inss_socio)}</strong></div>
+          <div class="encargos-row"><span>Encargos func. FGTS+RAT</span><strong>${fmtD(es.encargo_func)}</strong></div>
+          <div class="encargos-row"><span>Folha bruta (${e.nFunc} func.)</span><strong>${fmtD(e.folhaM)}</strong></div>
+          <div class="encargos-total"><span>Total mensal</span><span>${fmtD(es.inss_socio+es.encargo_func)}</span></div>
+        </div>
+        <div>
+          <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Lucro Presumido / Real</div>
+          <div class="encargos-row"><span>INSS sócio (11%)</span><strong>${fmtD(e.inss_socio)}</strong></div>
+          <div class="encargos-row"><span>CPP patronal sócio (20%)</span><strong>${fmtD(e.cpp_pro)}</strong></div>
+          <div class="encargos-row"><span>Encargos func. 35,8%</span><strong>${fmtD(e.encargo_func)}</strong></div>
+          <div class="encargos-row"><span>Folha bruta (${e.nFunc} func.)</span><strong>${fmtD(e.folhaM)}</strong></div>
+          <div class="encargos-total"><span>Total mensal</span><span>${fmtD(e.inss_socio+e.cpp_pro+e.encargo_func)}</span></div>
+        </div>
+      </div>
+      <div style="font-size:.6rem;color:var(--muted);margin-top:8px;">* Sócio não tem direito a FGTS. CPP patronal sobre pró-labore já está embutida no DAS do Simples.</div>`;
+    M('encargosBox').innerHTML = html;
+    M('encargosBox').style.display = 'block';
+  }
+
+  function getCredDespMes(){
+    return credCfg.reduce((s,c) => {
+      const chk = M('chk'+c.id);
+      return chk && chk.checked ? s + getNum('iCred'+c.id)*IVA*c.pct : s;
+    }, 0);
+  }
+  function getDespBrutaMes(){
+    return credCfg.reduce((s,c) => {
+      const chk = M('chk'+c.id);
+      return chk && chk.checked ? s + getNum('iCred'+c.id) : s;
+    }, 0);
+  }
+  function recalcCredDesp(){
+    const m = getCredDespMes();
+    M('tcvMes').textContent = fmtD(m)+'/mês';
+    M('tcvAno').textContent = fmt(m*12)+' / ano';
+  }
+
+  // ── Lucro Presumido ──────────────────────────────────────────────────────────
+  function calcLP(fatA, credDespA, despBrutaA, proA, encA, folhaA){
+    const baseP   = fatA * 0.32;
+    const irpj    = baseP*0.15 + Math.max(0,(baseP-240000)*0.10);
+    const csll    = baseP * 0.09;
+    const cbsIbs  = fatA*IVA - credDespA;
+    const impostoA= irpj + csll + cbsIbs;
+    const liq     = fatA - impostoA - despBrutaA - proA - encA - folhaA;
+    return {irpj, csll, cbsIbs, impostoA, liq, baseP};
+  }
+
+  // ── Lucro Real ───────────────────────────────────────────────────────────────
+  function calcLR(fatA, credDespA, despBrutaA, lrExtraA, proA, encA, folhaA){
+    const totalDed  = despBrutaA + proA + encA + folhaA + lrExtraA;
+    const lucroTrib = Math.max(0, fatA - totalDed);
+    const irpj      = lucroTrib*0.15 + Math.max(0,(lucroTrib-240000)*0.10);
+    const csll      = lucroTrib * 0.09;
+    const cbsIbs    = fatA*IVA - credDespA;
+    const impostoA  = irpj + csll + cbsIbs;
+    const liq       = fatA - impostoA - despBrutaA - proA - encA - folhaA;
+    return {irpj, csll, cbsIbs, impostoA, liq, lucroTrib};
+  }
+
+  // ── Mini DRE card ────────────────────────────────────────────────────────────
+  function makeDRE(id, regime, sub, rows, impostoTotal, credDesp, despTotal, proA, encA, folhaA, liq, fatA, winType, winBadge, winBadgeCls){
+    const cls = winType===1?'dre-card winner':winType===2?'dre-card winner2':'dre-card';
+    const pct = Math.max(0, liq/fatA);
+    const pctColor = winType ? 'color:#7aaa78' : (pct>=0.3?'color:var(--green)':pct>=0.1?'color:var(--accent)':'color:var(--red)');
+    let h = `<div class="${cls}" id="${id}">`;
+    if(winBadge) h += `<div class="dre-winner-badge ${winBadgeCls}">${winBadge}</div>`;
+    h += `<div class="dc-regime">${sub}</div><div class="dc-name">${regime}</div>`;
+
+    // Receita
+    h += `<div class="dre-row"><span class="dre-lbl">Receita bruta</span><span class="dre-val">${fmt(fatA)}</span></div>`;
+    h += `<div class="dre-sep"></div>`;
+
+    // Impostos
+    rows.forEach(r => h += `<div class="dre-row"><span class="dre-lbl">${r[0]}</span><span class="dre-val red">${r[1]}</span></div>`);
+    if(credDesp > 0) h += `<div class="dre-row"><span class="dre-lbl">(+) Créd. desp. recuperado</span><span class="dre-val green">+ ${fmt(credDesp)}</span></div>`;
+    h += `<div class="dre-subtotal"><span class="dre-subtotal-lbl">Total impostos líq.</span><span class="dre-subtotal-val">${fmt(impostoTotal - credDesp)}</span></div>`;
+    h += `<div class="dre-sep"></div>`;
+
+    // Despesas
+    h += `<div class="dre-row"><span class="dre-lbl">Despesas operacionais</span><span class="dre-val red">− ${fmt(despTotal)}</span></div>`;
+    h += `<div class="dre-row"><span class="dre-lbl">Pró-labore</span><span class="dre-val red">− ${fmt(proA)}</span></div>`;
+    if(encA > 0 || folhaA > 0){
+      h += `<div class="dre-row"><span class="dre-lbl">Encargos s/ pessoal</span><span class="dre-val red">− ${fmt(encA)}</span></div>`;
+      if(folhaA > 0) h += `<div class="dre-row"><span class="dre-lbl">Folha de funcionários</span><span class="dre-val red">− ${fmt(folhaA)}</span></div>`;
+    }
+    h += `<div class="dre-sep"></div>`;
+
+    // Resultado
+    h += `<div class="dre-total">
+      <div class="dre-total-lbl">Resultado Líquido Anual</div>
+      <div class="dre-total-val">${fmt(liq)}</div>
+      <div class="dre-pct" style="${pctColor}">${pp(pct)} da receita bruta</div>
+    </div></div>`;
+    return h;
+  }
+
+  function calcular(){
+    // FORÇA o fechamento de qualquer teclado virtual aberto no iOS antes de calcular
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+
+    const fatM        = getNum('iFat', 1);
+    const proM        = getNum('iPro');
+    const lrDespExtraM= getNum('iLRDesp');
+    const anexo       = document.querySelector('input[name=anexo]:checked').value;
+    const fatA        = fatM * 12;
+    const proA        = proM * 12;
+    const lrDespExtraA= lrDespExtraM * 12;
+
+    const fatorR  = proM / fatM;
+    const anexoEf = fatorR >= 0.28 ? 'III' : anexo;
+    const aliqDAS = getAliq(anexoEf, fatA);
+    const faixaInfo = getFaixaAnexo(anexoEf, fatA);
+
+    const credDespM  = getCredDespMes();
+    const credDespA  = credDespM * 12;
+    const despBrutaM = getDespBrutaMes();
+    const despBrutaA = despBrutaM * 12;
+
+    const encS = getEncargosAno('simples');
+    const encL = getEncargosAno('lucro');
+    const folhaA = encL.folhaA;
+
+    // ── Cálculos anuais ──────────────────────────────────────────────────────
+
+    // Simples Tradicional
+    const t_imp_A  = fatA * aliqDAS;
+    const t_liq_A  = fatA - t_imp_A - despBrutaA - proA - encS.totalA - folhaA;
+
+    // Simples Híbrido — LC 214/2025
+    const FRAC_SUBST = anexoEf === 'III' ? 0.26 : 0.38;
+    const aliqDAS_r  = aliqDAS * (1 - FRAC_SUBST);   // DAS residual (sem PIS/COFINS/ISS)
+    const h_das_A    = fatA * aliqDAS_r;
+    const h_ibs_A    = fatA * IVA;                   // IBS+CBS pleno, regime regular
+    const h_imp_A    = h_das_A + h_ibs_A;
+    const h_liq_A    = fatA - h_imp_A + credDespA - despBrutaA - proA - encS.totalA - folhaA;
+
+    // Lucro Presumido
+    const lp = calcLP(fatA, credDespA, despBrutaA, proA, encL.totalA, folhaA);
+
+    // Lucro Real
+    const lr = calcLR(fatA, credDespA, despBrutaA, lrDespExtraA, proA, encL.totalA, folhaA);
+
+    // Alertas faturamento
+    const fa = M('fatAlert');
+    if(fatA > 4800000){
+      fa.style.display='block';
+      fa.innerHTML='⚠️ <strong>Atenção:</strong> Faturamento acima de R$ 4,8M/ano ultrapassa o limite do Simples Nacional. Os resultados do Simples são apresentados como referência — Lucro Presumido ou Real são obrigatórios nesse patamar.';
+    } else if(fatA > 3600000){
+      fa.style.display='block';
+      fa.innerHTML='ℹ️ <strong>Atenção:</strong> Faturamento acima de R$ 3,6M/ano enquadra na última faixa do Simples Nacional, com alíquotas mais elevadas. Compare os regimes com cuidado.';
+    } else { fa.style.display='none'; }
+
+    M('resultado').style.display='block';
+
+    // Ranking
+    const liqMap = [
+      {nome:'Simples Tradicional', liq:t_liq_A, key:'trad'},
+      {nome:'Simples Híbrido',     liq:h_liq_A, key:'hibr'},
+      {nome:'Lucro Presumido',     liq:lp.liq,  key:'lp'},
+      {nome:'Lucro Real',          liq:lr.liq,  key:'lr'},
+    ].sort((a,b)=>b.liq-a.liq);
+    const melhorKey  = liqMap[0].key;
+    const melhorNome = liqMap[0].nome;
+    const isPurple   = melhorKey==='lp'||melhorKey==='lr';
+
+    // Veredicto
+    const vbox = M('vrdBox');
+    vbox.className = isPurple?'veredicto purple':fatorR<0.28&&anexoEf==='V'?'veredicto warn':'veredicto green';
+    M('vrdIcon').textContent = isPurple?'🏛️':fatorR<0.28&&anexoEf==='V'?'⚠️':'✅';
+    M('vrdTitulo').textContent = `Regime mais vantajoso: ${melhorNome}`;
+
+    const anexoLabel = `Simples Nacional — Anexo ${anexoEf} | ${faixaInfo.faixa} | Alíquota DAS: ${pp(aliqDAS)}`;
+    M('vrdDesc').innerHTML = `<strong>${anexoLabel}</strong><br>Receita líquida estimada: <strong>${fmt(liqMap[0].liq)}/ano</strong> — <strong>${fmt(liqMap[0].liq - liqMap[1].liq)} a mais</strong> do que ${liqMap[1].nome}. Faturamento anual: ${fmt(fatA)} | Crédito de despesas: ${fmt(credDespA)}/ano.`;
+
+    // ── MINI DRE ────────────────────────────────────────────────────────────
+    const wT  = k => k===melhorKey ? (isPurple?2:1) : 0;
+    const wB  = k => k===melhorKey ? '✓ Melhor regime' : '';
+    const wBC = k => k===melhorKey&&isPurple ? 'badge-purple-bg' : 'badge-green-bg';
+
+    let dre = '';
+    dre += makeDRE('dre_trad','Simples Tradicional','Regime atual',
+      [['Impostos (DAS)', '− '+fmt(t_imp_A)]],
+      t_imp_A, 0, despBrutaA, proA, encS.totalA, folhaA, t_liq_A, fatA,
+      wT('trad'), wB('trad'), wBC('trad'));
+
+    dre += makeDRE('dre_hibr','Simples Híbrido','Simples + IBS/CBS por fora',
+      [['DAS reduzido','− '+fmt(h_das_A)],['IBS + CBS (por fora)','− '+fmt(h_ibs_A)]],
+      h_imp_A, credDespA, despBrutaA, proA, encS.totalA, folhaA, h_liq_A, fatA,
+      wT('hibr'), wB('hibr'), wBC('hibr'));
+
+    dre += makeDRE('dre_lp','Lucro Presumido','Base presumida 32%',
+      [['IRPJ + Adicional','− '+fmt(lp.irpj)],['CSLL','− '+fmt(lp.csll)],['CBS + IBS','− '+fmt(lp.cbsIbs)]],
+      lp.impostoA, credDespA, despBrutaA, proA, encL.totalA, folhaA, lp.liq, fatA,
+      wT('lp'), wB('lp'), wBC('lp'));
+
+    dre += makeDRE('dre_lr','Lucro Real','Base real apurada',
+      [['IRPJ + Adicional','− '+fmt(lr.irpj)],['CSLL','− '+fmt(lr.csll)],['CBS + IBS','− '+fmt(lr.cbsIbs)]],
+      lr.impostoA, credDespA, despBrutaA, proA, encL.totalA, folhaA, lr.liq, fatA,
+      wT('lr'), wB('lr'), wBC('lr'));
+
+    M('dreWrap').innerHTML = dre;
+
+    // ── PONTO DE EQUILÍBRIO ─────────────────────────────────────────────────
+    const encPEM  = melhorKey==='lp'||melhorKey==='lr' ? getEncargosM('lucro') : getEncargosM('simples');
+    const folhaM  = encPEM.folhaM;
+    const encPE   = encPEM.inss_socio + encPEM.cpp_pro + encPEM.encargo_func;
+
+    let aliqImpSobreFat;
+    if(melhorKey==='trad')       aliqImpSobreFat = aliqDAS;
+    else if(melhorKey==='hibr')  aliqImpSobreFat = aliqDAS_r + IVA;
+    else if(melhorKey==='lp')    aliqImpSobreFat = (lp.irpj+lp.csll)/fatA + IVA;
+    else                         aliqImpSobreFat = (lr.irpj+lr.csll)/fatA + IVA;
+
+    const custoFixoM = despBrutaM + proM + encPE + folhaM;
+    const credPctFat = fatM > 0 ? credDespM / fatM : 0;
+    
+    const aliqLiq    = Math.min(0.97, Math.max(0.01,
+                         aliqImpSobreFat - (melhorKey !== 'trad' ? credPctFat : 0)
+                        ));
+    const pe_fatM    = custoFixoM / (1 - aliqLiq);
+    const pe_fatA    = pe_fatM * 12;
+
+    M('peBadgeRegime').textContent = `Calculado com base no regime: ${melhorNome} — Anexo ${anexoEf} ${melhorKey==='trad'||melhorKey==='hibr'?'| '+faixaInfo.faixa:''}`;
+
+    M('peValMes').textContent = fmt(pe_fatM);
+    M('peValAno').textContent = `equivalente a ${fmt(pe_fatA)}/ano`;
+
+    const barPct = Math.min(95, (fatM/pe_fatM)*85);
+    const above  = fatM >= pe_fatM;
+    M('peBarFill').className = 'pe-bar-fill '+(above?'above':'below');
+    M('peBarFill').style.width = barPct+'%';
+    M('peMarker').style.left   = '85%';
+    M('peLblFat').textContent  = `Seu faturamento: ${fmt(fatM)}/mês`;
+    M('peLabelPE').textContent = `Ponto de equilíbrio: ${fmt(pe_fatM)}/mês`;
+
+    const pb = [
+      {l:'Despesas operacionais', v:despBrutaM},
+      {l:'Pró-labore', v:proM},
+      {l:'Encargos s/ pessoal', v:encPE},
+    ];
+    if(folhaM>0) pb.push({l:`Folha funcionários`, v:folhaM});
+    pb.push({l:'Impostos estimados s/ PE', v: pe_fatM * aliqLiq});
+
+    let pbHtml = '';
+    pb.forEach(p => {
+      pbHtml += `<div class="pe-item"><div class="pi-label">${p.l}</div><div class="pi-val">${fmt(p.v)}/mês</div></div>`;
+    });
+    pbHtml += `<div class="pe-item" style="background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.2)"><div class="pi-label">Total de custos + impostos</div><div class="pi-val green">${fmt(custoFixoM + pe_fatM*aliqLiq)}/mês</div></div>`;
+    M('peBreakdown').innerHTML = pbHtml;
+
+    const diff = fatM - pe_fatM;
+    M('peInsight').innerHTML = above
+      ? `Seu faturamento atual está <strong>${fmt(diff)}/mês acima do ponto de equilíbrio</strong>. Isso representa uma margem de segurança de <strong>${pp(diff/fatM)}</strong> sobre sua receita. Qualquer redução de custos ou aumento de faturamento melhora diretamente o resultado líquido.`
+      : `Seu faturamento atual está <strong>${fmt(Math.abs(diff))}/mês abaixo do ponto de equilíbrio</strong>. Para cobrir todos os custos e impostos no regime simulado, você precisaria aumentar o faturamento em <strong>${pp(Math.abs(diff)/pe_fatM)}</strong>. Reveja as despesas ou negocie as comissões.`;
+
+    // Timeout seguro para dar tempo ao iOS de retrair o teclado sem "engolir" a rolagem
+    setTimeout(() => {
+      safeScroll(0, M('resultado'));
+    }, 200);
+  }
+
+  // Init
+  atualizaAnexo();
+  recalcCredDesp();
+</script>
+</body>
+</html>
